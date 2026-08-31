@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Top Up</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap');
+
+  :root{
+    --bg: #1B1D24;
+    --panel: #23262F;
+    --card-teal: #0F3D3E;
+    --card-navy: #123A5C;
+    --gold: #D4AF6A;
+    --teal-glow: #5EC8C0;
+    --ink: #F5F3EE;
+    --muted: #8B92A0;
+    --track: #2E323D;
+  }
+
+  *{ box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding: 40px 20px 60px;
+    overflow-x:hidden;
+  }
+
+  .screen{
+    width:100%;
+    max-width:400px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  .label-row{
+    width:100%;
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:14px;
+  }
+
+  .label-row .who{
+    font-size:14px;
+    color: var(--muted);
+  }
+
+  .label-row .balance{
+    font-family:'Space Mono', monospace;
+    font-size:14px;
+    color: var(--ink);
+  }
+
+  /* CARD */
+  .card{
+    width:100%;
+    aspect-ratio: 1.586 / 1;
+    border-radius:18px;
+    position:relative;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(94,200,192,0.25), transparent 45%),
+      linear-gradient(135deg, var(--card-teal) 0%, var(--card-navy) 100%);
+    box-shadow:
+      0 20px 40px rgba(0,0,0,0.45),
+      inset 0 1px 0 rgba(255,255,255,0.06);
+    padding: 22px 24px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    overflow:hidden;
+    transition: transform 0.15s ease;
+  }
+
+  .card::after{
+    content:'';
+    position:absolute;
+    top:-60%;
+    left:-20%;
+    width:60%;
+    height:220%;
+    background: linear-gradient(115deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 60%);
+    transform: rotate(20deg);
+    pointer-events:none;
+  }
+
+  .card-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+  }
+
+  .chip{
+    width:42px;
+    height:32px;
+    border-radius:6px;
+    background: linear-gradient(135deg, #F0D9A0, var(--gold));
+    position:relative;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15);
+  }
+  .chip::before, .chip::after{
+    content:'';
+    position:absolute;
+    background: rgba(0,0,0,0.18);
+  }
+  .chip::before{
+    left:8px; right:8px; top:50%; height:1.5px; transform: translateY(-50%);
+  }
+  .chip::after{
+    top:6px; bottom:6px; left:50%; width:1.5px; transform: translateX(-50%);
+  }
+
+  .network{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:16px;
+    letter-spacing:0.02em;
+    color: rgba(245,243,238,0.85);
+  }
+
+  .card-number{
+    font-family:'Space Mono', monospace;
+    font-size:19px;
+    letter-spacing:0.12em;
+    color: var(--ink);
+    margin-top:6px;
+  }
+
+  .card-bottom{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+  }
+
+  .card-holder{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+
+  .card-holder .field-label{
+    font-size:9px;
+    letter-spacing:0.08em;
+    color: rgba(245,243,238,0.5);
+  }
+
+  .card-holder .field-value{
+    font-family:'Space Mono', monospace;
+    font-size:13px;
+    color: var(--ink);
+  }
+
+  .balance-block{
+    text-align:right;
+  }
+
+  .balance-block .field-label{
+    font-size:9px;
+    letter-spacing:0.08em;
+    color: rgba(245,243,238,0.5);
+  }
+
+  .balance-amount{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:24px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* GAUGE */
+  .gauge-wrap{
+    margin-top:44px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    user-select:none;
+  }
+
+  .gauge{
+    position:relative;
+    width:260px;
+    height:260px;
+    touch-action:none;
+    cursor:grab;
+  }
+
+  .gauge:active{
+    cursor:grabbing;
+  }
+
+  .gauge svg{
+    width:100%;
+    height:100%;
+    display:block;
+  }
+
+  .gauge-center{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform: translate(-50%,-50%);
+    text-align:center;
+    pointer-events:none;
+  }
+
+  .gauge-plus{
+    font-size:13px;
+    color: var(--teal-glow);
+    font-weight:600;
+    letter-spacing:0.02em;
+  }
+
+  .gauge-value{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:38px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    line-height:1;
+    margin-top:2px;
+  }
+
+  .gauge-caption{
+    font-size:12px;
+    color: var(--muted);
+    margin-top:6px;
+  }
+
+  .gauge-hint{
+    font-size:12px;
+    color: var(--muted);
+    margin-top:16px;
+    text-align:center;
+  }
+
+  .topup-btn{
+    margin-top:22px;
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:15px;
+    color: #12141A;
+    background: var(--gold);
+    border:none;
+    padding: 14px 38px;
+    border-radius: 30px;
+    cursor:pointer;
+    letter-spacing:0.01em;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    box-shadow: 0 10px 24px rgba(212,175,106,0.25);
+  }
+
+  .topup-btn:hover{
+    transform: translateY(-2px);
+  }
+
+  .topup-btn:active{
+    transform: translateY(0) scale(0.98);
+  }
+
+  .topup-btn:disabled{
+    opacity:0.4;
+    cursor:default;
+    transform:none;
+  }
+
+  .confirm-msg{
+    margin-top:14px;
+    font-size:13px;
+    color: var(--teal-glow);
+    min-height:18px;
+    opacity:0;
+    transition: opacity 0.3s ease;
+  }
+
+  .confirm-msg.show{
+    opacity:1;
+  }
+
+  #confettiCanvas{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:50;
+    display:none;
+  }
+
+  .screen.fade-out{
+    opacity:0;
+    transform: scale(0.98);
+    pointer-events:none;
+  }
+
+  .screen{
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  .results-page{
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    position:fixed;
+    inset:0;
+    background: var(--bg);
+    z-index:40;
+    opacity:0;
+  }
+
+  .results-page.show{
+    display:flex;
+    opacity:1;
+    transition: opacity 0.4s ease;
+  }
+
+  .results-label{
+    font-size:14px;
+    color: var(--muted);
+    letter-spacing:0.02em;
+    opacity:0;
+  }
+
+  .results-page.show .results-label{
+    opacity:1;
+    transition: opacity 0.5s ease 0.2s;
+  }
+
+  .results-amount{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:64px;
+    color: var(--ink);
+    margin-top:10px;
+    font-variant-numeric: tabular-nums;
+    transform: scale(0.3);
+    opacity:0;
+  }
+
+  .results-page.show .results-amount{
+    transform: scale(1);
+    opacity:1;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s, opacity 0.4s ease 0.15s;
+  }
+
+  .results-sub{
+    font-size:13px;
+    color: var(--teal-glow);
+    margin-top:14px;
+    opacity:0;
+  }
+
+  .results-page.show .results-sub{
+    opacity:1;
+    transition: opacity 0.5s ease 0.5s;
+  }
+
+  .results-done-btn{
+    margin-top:36px;
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--track);
+    padding: 12px 30px;
+    border-radius: 30px;
+    cursor:pointer;
+    opacity:0;
+  }
+
+  .results-page.show .results-done-btn{
+    opacity:1;
+    transition: opacity 0.5s ease 0.65s;
+  }
+
+  .results-done-btn:hover{
+    border-color: var(--teal-glow);
+    color: var(--teal-glow);
+  }
+</style>
+</head>
+<body>
+
+  <div class="screen">
+
+    <div class="label-row">
+      <span class="who">Wallet</span>
+      <span class="balance">available</span>
+    </div>
+
+    <div class="card" id="card">
+      <div class="card-top">
+        <div class="chip"></div>
+        <div class="network">soffy pay</div>
+      </div>
+      <div class="card-number">4471&nbsp;&nbsp;22•4&nbsp;&nbsp;••••&nbsp;&nbsp;0193</div>
+      <div class="card-bottom" style="justify-content:flex-end;">
+        <div class="balance-block">
+          <span class="field-label">BALANCE</span>
+          <span class="balance-amount" id="balanceAmount">$0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="gauge-wrap">
+      <div class="gauge" id="gauge">
+        <svg viewBox="0 0 260 260">
+          <path id="gaugeTrack" fill="none" stroke="#2E323D" stroke-width="14" stroke-linecap="round"/>
+          <path id="gaugeProgress" fill="none" stroke="url(#gaugeGrad)" stroke-width="14" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#5EC8C0"/>
+              <stop offset="100%" stop-color="#D4AF6A"/>
+            </linearGradient>
+          </defs>
+          <circle id="gaugeKnob" r="11" fill="#F5F3EE" stroke="#5EC8C0" stroke-width="3"/>
+        </svg>
+        <div class="gauge-center">
+          <div class="gauge-plus">TOP UP</div>
+          <div class="gauge-value" id="gaugeValue">$0</div>
+        </div>
+      </div>
+      <div class="gauge-caption">Drag the ring, or scroll, to set an amount</div>
+    </div>
+
+    <button class="topup-btn" id="topupBtn" disabled>Add to card</button>
+    <div class="confirm-msg" id="confirmMsg">Added to your balance</div>
+
+  </div>
+
+  <div class="results-page" id="resultsPage">
+    <div class="results-label">Added to your card</div>
+    <div class="results-amount" id="resultsAmount">$0</div>
+    <div class="results-sub" id="resultsSub">New balance: $0</div>
+    <button class="results-done-btn" id="resultsDoneBtn">Done</button>
+  </div>
+
+  <canvas id="confettiCanvas"></canvas>
+
+<script>
+  const MIN = 0;
+  const MAX = 3000;
+  const STEP = 10;
+  const START_ANGLE = -135;
+  const END_ANGLE = 135;
+  const SWEEP = END_ANGLE - START_ANGLE;
+  const CX = 130, CY = 130, R = 105;
+
+  let baseBalance = 0;
+  let value = 0;
+
+  const gauge = document.getElementById('gauge');
+  const track = document.getElementById('gaugeTrack');
+  const progress = document.getElementById('gaugeProgress');
+  const knob = document.getElementById('gaugeKnob');
+  const gaugeValueEl = document.getElementById('gaugeValue');
+  const balanceEl = document.getElementById('balanceAmount');
+  const topupBtn = document.getElementById('topupBtn');
+  const confirmMsg = document.getElementById('confirmMsg');
+  const cardEl = document.getElementById('card');
+
+  function polar(cx, cy, r, angleDeg){
+    const a = (angleDeg - 90) * Math.PI / 180;
+    return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+  }
+
+  function arcPath(cx, cy, r, startAngle, endAngle){
+    const start = polar(cx, cy, r, startAngle);
+    const end = polar(cx, cy, r, endAngle);
+    const largeArc = (endAngle - startAngle) <= 180 ? 0 : 1;
+    return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 1 ${end.x} ${end.y}`;
+  }
+
+  track.setAttribute('d', arcPath(CX, CY, R, START_ANGLE, END_ANGLE));
+
+  function fmt(n){
+    return '$' + n.toLocaleString('en-US');
+  }
+
+  function render(){
+    const frac = (value - MIN) / (MAX - MIN);
+    const angle = START_ANGLE + frac * SWEEP;
+    progress.setAttribute('d', arcPath(CX, CY, R, START_ANGLE, angle));
+    const knobPos = polar(CX, CY, R, angle);
+    knob.setAttribute('cx', knobPos.x);
+    knob.setAttribute('cy', knobPos.y);
+    gaugeValueEl.textContent = value === 0 ? '$0' : '+' + fmt(value);
+    balanceEl.textContent = fmt(baseBalance + value);
+    topupBtn.disabled = value === 0;
+  }
+
+  function angleFromPoint(clientX, clientY){
+    const rect = gauge.getBoundingClientRect();
+    const x = clientX - rect.left - rect.width / 2;
+    const y = clientY - rect.top - rect.height / 2;
+    let deg = Math.atan2(y, x) * 180 / Math.PI + 90;
+    if(deg > 180) deg -= 360;
+    if(deg < -180) deg += 360;
+    return deg;
+  }
+
+  function setFromAngle(deg){
+    let clamped = Math.max(START_ANGLE, Math.min(END_ANGLE, deg));
+    const frac = (clamped - START_ANGLE) / SWEEP;
+    let v = MIN + frac * (MAX - MIN);
+    v = Math.round(v / STEP) * STEP;
+    value = Math.max(MIN, Math.min(MAX, v));
+    render();
+  }
+
+  let dragging = false;
+
+  function pointerDown(e){
+    dragging = true;
+    gauge.style.cursor = 'grabbing';
+    move(e);
+  }
+  function pointerMove(e){
+    if(!dragging) return;
+    move(e);
+  }
+  function pointerUp(){
+    dragging = false;
+    gauge.style.cursor = 'grab';
+  }
+  function move(e){
+    const point = e.touches ? e.touches[0] : e;
+    setFromAngle(angleFromPoint(point.clientX, point.clientY));
+  }
+
+  gauge.addEventListener('mousedown', pointerDown);
+  window.addEventListener('mousemove', pointerMove);
+  window.addEventListener('mouseup', pointerUp);
+  gauge.addEventListener('touchstart', pointerDown, {passive:true});
+  window.addEventListener('touchmove', pointerMove, {passive:true});
+  window.addEventListener('touchend', pointerUp);
+
+  gauge.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const dir = e.deltaY > 0 ? -1 : 1;
+    value = Math.max(MIN, Math.min(MAX, value + dir * STEP * 5));
+    render();
+  }, {passive:false});
+
+  function launchConfetti(){
+    const canvas = document.getElementById('confettiCanvas');
+    canvas.style.display = 'block';
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const ctx = canvas.getContext('2d');
+
+    const colors = ['#5EC8C0', '#D4AF6A', '#F5F3EE', '#0F3D3E', '#F0D9A0'];
+    const pieces = [];
+    const count = 140;
+
+    for(let i = 0; i < count; i++){
+      pieces.push({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height,
+        w: 6 + Math.random() * 6,
+        h: 8 + Math.random() * 10,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speed: 2 + Math.random() * 3,
+        drift: (Math.random() - 0.5) * 2,
+        rotation: Math.random() * 360,
+        rotSpeed: (Math.random() - 0.5) * 8
+      });
+    }
+
+    let running = true;
+    const duration = 4000;
+    const startTime = Date.now();
+
+    function frame(){
+      if(!running) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        p.y += p.speed;
+        p.x += p.drift;
+        p.rotation += p.rotSpeed;
+        if(p.y > canvas.height + 20){
+          p.y = -20;
+          p.x = Math.random() * canvas.width;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation * Math.PI / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      if(Date.now() - startTime < duration){
+        requestAnimationFrame(frame);
+      } else {
+        running = false;
+        canvas.style.display = 'none';
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  const screenEl = document.querySelector('.screen');
+  const resultsPage = document.getElementById('resultsPage');
+  const resultsAmount = document.getElementById('resultsAmount');
+  const resultsSub = document.getElementById('resultsSub');
+  const resultsDoneBtn = document.getElementById('resultsDoneBtn');
+
+  topupBtn.addEventListener('click', () => {
+    if(value === 0) return;
+    const addedAmount = value;
+    const newBalance = baseBalance + addedAmount;
+
+    launchConfetti();
+    screenEl.classList.add('fade-out');
+
+    setTimeout(() => {
+      resultsAmount.textContent = '+' + fmt(addedAmount);
+      resultsSub.textContent = 'New balance: ' + fmt(newBalance);
+      resultsPage.classList.add('show');
+    }, 350);
+  });
+
+  resultsDoneBtn.addEventListener('click', () => {
+    resultsPage.classList.remove('show');
+    screenEl.classList.remove('fade-out');
+    baseBalance = parseInt(resultsSub.textContent.replace(/[^0-9]/g, '')) || baseBalance;
+    value = 0;
+    render();
+  });
+
+  render();
+</script>
+
+</body>
+</html>
